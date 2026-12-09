@@ -1,0 +1,116 @@
+[project]
+name = "execlave-sdk"
+version = "1.13.1"
+description = "Official Python SDK for the Execlave AI Governance Platform — pre-execution policy enforcement and tracing for LangChain, CrewAI, OpenAI Agents SDK, LlamaIndex, Microsoft Agent Framework, MCP and OpenAI Chat Completions"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    { name = "Rishit Mavani", email = "support@execlave.com" }
+]
+requires-python = ">=3.11"
+keywords = [
+    "ai",
+    "governance",
+    "llm",
+    "agents",
+    "compliance",
+    "observability",
+    "tracing",
+    "policy-enforcement",
+    "ai-agents",
+    "real-time-enforcement",
+    "audit",
+    "security",
+    "monitoring",
+    "langchain",
+    "openai-agents",
+    "crewai",
+    "llamaindex",
+    "agent-framework",
+    "microsoft-agent-framework",
+    "model-context-protocol",
+    "mcp",
+    "openai",
+    "autogen",
+    "agent-governance",
+    "ai-safety",
+    "guardrails",
+    "ai-compliance",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: AsyncIO",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+    "Topic :: System :: Monitoring",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "requests>=2.33.0",
+]
+
+[project.urls]
+Homepage = "https://www.execlave.com"
+Documentation = "https://www.execlave.com/docs/sdk-reference"
+Repository = "https://github.com/execlave-ai/execlave-python-sdk"
+Issues = "https://github.com/execlave-ai/execlave-python-sdk/issues"
+Changelog = "https://github.com/execlave-ai/execlave-python-sdk/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+otel = [
+    "opentelemetry-sdk>=1.20.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.20.0",
+]
+realtime = ["python-socketio>=5.0"]
+# ExeclaveMiddleware needs LangChain 1.x agent middleware (the `langchain`
+# package). ExeclaveCallbackHandler alone also works with langchain-core 0.3.
+# Floor 1.2: a fresh install of langchain 1.0 or 1.1 today resolves a
+# langgraph-prebuilt that needs a newer langgraph, and fails on import.
+langchain = ["langchain>=1.2,<2", "langchain-core>=1.0,<2"]
+# Enforcement uses tool input guardrails (0.4+) and a sequential input
+# guardrail (run_in_parallel, 0.6+). Floor 0.18: a fresh install of 0.6-0.17
+# today resolves an `openai` whose InputTokensDetails requires
+# cache_write_tokens, and the SDK's own Usage() fails to construct.
+openai-agents = ["openai-agents>=0.18,<1"]
+# crewai>=1.10 is the first release whose before_tool_call hooks cover every
+# tool path. Below it a refusal cannot stop a tool call: it is checked after
+# the step, and 0.x even retries the task (see execlave/integrations/crewai.py).
+crewai = ["crewai>=1.10,<2"]
+llamaindex = ["llama-index-core>=0.11"]
+# Microsoft Agent Framework core (middleware, Agent). Add the provider package
+# you use (agent-framework-openai, agent-framework-azure-ai, ...) or install
+# the `agent-framework` meta package for all of them.
+agent-framework = ["agent-framework-core>=1.0,<2"]
+mcp = ["mcp>=1.0"]
+openai = ["openai>=1.0"]
+# Deprecated. The ConversableAgent API lives in ag2 below 1.0 (imported as
+# `autogen`); pyautogen>=0.10 installs autogen-agentchat, which lacks it.
+autogen = ["ag2>=0.9,<1"]
+test = ["pytest>=7.0", "pytest-cov>=4.0"]
+
+[tool.flit.module]
+name = "execlave"
+
+[tool.flit.sdist]
+exclude = ["tests/", "tests_frameworks/", "noxfile.py", "test_run.py", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
+addopts = "-v --tb=short"
+
+[build-system]
+requires = ["flit_core>=3.4"]
+build-backend = "flit_core.buildapi"
